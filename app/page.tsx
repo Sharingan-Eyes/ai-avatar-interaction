@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ViewerContext } from '@/features/vrmViewer/viewerContext'
 import { buildUrl } from '@/lib/utils'
 
-const VRM_FILES = ['/AvatarSample_B.vrm', '/AvatarSample_C.vrm', '/AvatarSample_D.vrm']
+const VRM_FILES = ['/AvatarSample_A.vrm', '/AvatarSample_B.vrm', '/AvatarSample_C.vrm', '/AvatarSample_D.vrm']
 
 export default function Page() {
   const { viewer } = useContext(ViewerContext)
@@ -38,8 +38,8 @@ export default function Page() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-theme(spacing.16))] items-end justify-center px-6 pb-8">
-      <div className="flex items-center gap-4 rounded-2xl bg-black/70 px-6 py-4 text-white">
+    <div className="">
+      <div className="flex items-center px-6 py-4 text-white">
         <button
           onClick={showPrevious}
           className="rounded-full border border-white/40 p-2 hover:bg-white/10"
