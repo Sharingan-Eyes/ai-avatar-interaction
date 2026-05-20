@@ -1,7 +1,6 @@
 "use client"
 import { useContext, useCallback } from "react";
 import { ViewerContext } from "../features/vrmViewer/viewerContext";
-import { buildUrl } from "@/lib/utils";
 
 export default function VrmViewer() {
   const { viewer } = useContext(ViewerContext);
@@ -10,7 +9,6 @@ export default function VrmViewer() {
     (canvas: HTMLCanvasElement) => {
       if (canvas) {
         viewer.setup(canvas);
-        viewer.loadVrm(buildUrl("/AvatarSample_B.vrm"));
 
         canvas.addEventListener("dragover", function (event) {
           event.preventDefault();

@@ -1,78 +1,63 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { LoaderCircle } from 'lucide-react'
-import { attachFiles, createAssistant, createFile, createThread, createVectorStore } from '@/lib/actions'
-import { useToast } from '@/lib/hooks/use-toast'
-import Dropzone from '@/components/dropzone'
+import { useCallback, useContext, useEffect, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ViewerContext } from '@/features/vrmViewer/viewerContext'
+import { buildUrl } from '@/lib/utils'
+
+const VRM_FILES = ['/AvatarSample_B.vrm', '/AvatarSample_C.vrm', '/AvatarSample_D.vrm']
 
 export default function Page() {
-  const [opened, setOpened] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
-  const { toast } = useToast()
+  const { viewer } = useContext(ViewerContext)
+  const [currentIndex, setCurrentIndex] = useState(0)
 
-  async function handleFilesLoaded(files: FileList) {
-    setIsLoading(true)
+  const currentVrm = VRM_FILES[currentIndex]
 
-    try {
-      const fileList = await uploadFiles(files)
-      const vectorStore = await createVectorStore()
-      await attachFiles(
-        vectorStore.id,
-        fileList.map(file => file.id),
-      )
+  useEffect(() => {
+    if (!currentVrm) return
+    viewer.loadVrm(buildUrl(currentVrm))
+  }, [currentVrm, viewer])
 
-      const assistant = await createAssistant(vectorStore.id)
-      const thread = await createThread()
+  const showPrevious = useCallback(() => {
+    setCurrentIndex(prev => (prev - 1 + VRM_FILES.length) % VRM_FILES.length)
+  }, [])
 
-      router.push(`/assistant/${assistant.id}/thread/${thread.id}`)
-    } catch (error) {
-      setIsLoading(false)
-      toast({
-        variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: 'There was a problem creating your assistant.',
-      })
-    }
-  }
+  const showNext = useCallback(() => {
+    setCurrentIndex(prev => (prev + 1) % VRM_FILES.length)
+  }, [])
 
-  async function uploadFiles(files: FileList) {
-    return await Promise.all(
-      Array.from(files).map(file => {
-        const formData = new FormData()
-        formData.append('file', file)
-        return createFile(formData)
-      }),
+  if (VRM_FILES.length === 0) {
+    return (
+      <div className="flex h-[calc(100vh-theme(spacing.16))] items-center justify-center px-6 text-center">
+        <div className="rounded-2xl bg-black/70 p-8 text-white">
+          <p className="text-lg font-semibold">No VRM files configured.</p>
+          <p className="mt-2 text-sm text-zinc-300">Add files in `app/page.tsx` inside `VRM_FILES`.</p>
+        </div>
+      </div>
     )
   }
 
   return (
-    <div className="flex items-center justify-center py-10">
-      <div className="absolute top-10 right-10">
+    <div className="flex h-[calc(100vh-theme(spacing.16))] items-end justify-center px-6 pb-8">
+      <div className="flex items-center gap-4 rounded-2xl bg-black/70 px-6 py-4 text-white">
         <button
-          onClick={() => {
-            setOpened(true)
-          }}
-          className="px-5 py-2 border border-white"
+          onClick={showPrevious}
+          className="rounded-full border border-white/40 p-2 hover:bg-white/10"
+          aria-label="Show previous VRM"
         >
-          Start
+          <ChevronLeft className="size-5" />
         </button>
-      </div>
-      <div className="text-gray-700 text-white bg-black bg-opacity-95 rounded-2xl">
-        {opened ? (
-          isLoading ? (
-            <LoaderCircle className="size-24 animate-spin" />
-          ) : (
-            <div className="p-10 space-y-5">
-              <h3 className='text-2xl font-semibold'>Welcome</h3>
-              <p className="">Get started by uploading your documents here.</p>
-              <Dropzone onLoad={handleFilesLoaded} />
-              <p>File Type : .doc, .docx, .pdf, .pptx</p>
-            </div>
-          )
-        ) : null}
+        <div className="min-w-[260px] text-center">
+          <p className="text-sm text-zinc-300">Current VRM</p>
+          <p className="font-semibold">{currentVrm.replace('/', '')}</p>
+        </div>
+        <button
+          onClick={showNext}
+          className="rounded-full border border-white/40 p-2 hover:bg-white/10"
+          aria-label="Show next VRM"
+        >
+          <ChevronRight className="size-5" />
+        </button>
       </div>
     </div>
   )
